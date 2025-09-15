@@ -1,0 +1,10 @@
+services:
+  rtmp-server:
+    build: .
+    container_name: rtmp-server
+    ports:
+      - "1935:1935"   # RTMP port
+      - "8080:8080"   # Stats HTTP port
+    restart: unless-stopped
+    volumes:
+      - ./fallback:/usr/share/nginx/fallback
