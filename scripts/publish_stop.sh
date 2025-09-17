@@ -1,39 +1,18 @@
 #!/bin/bash
+set -e
+. /usr/share/nginx/scripts/config.sh
 
-DIR="${BASH_SOURCE%/*}"
-if [[ ! -d "$DIR" ]]; then DIR="$PWD"; fi
-. "$DIR/config.sh"
-. "$DIR/util.sh"
+echo "[publish_stop.sh] OBS stream stopped, starting fallback..." > /tmp/fallback.log
 
-me="`basename $0`"
-
-exec 199>$offlo
-if ! flock -xn 199; then
-	errcho "[$me] Failed to aquire lock, exiting..." && exit 1
+# Kill live stream if running
+if [ -f "$onpidfi" ] && kill -0 $(cat "$onpidfi") 2>/dev/null; then
+    kill -9 $(cat "$onpidfi") || true
+    rm -f "$onpidfi"
 fi
 
-cleanup(){
-	if [[ -f $offpidfi ]]; then
-		errcho "[$me] Removing Offline pid file..."
-		rm -f $offpidfi
-	fi
-	errcho "[$me] Removing Offline lock file..."
-	flock -u 199
-	flock -xn 199 && rm -f $offlo
-}
-
-trap cleanup EXIT
-
-if [[ -f $onpidfi ]]; then
-	onpid=$(<$onpidfi)
-	errcho "[$me] Stopping online stream (pid $onpid)..."
-	rm -f $onpidfi
-	kill $onpid
-fi
-
-errcho "[$me] Starting offline stream..."
-ffmpeg -loglevel warning -stream_loop -1 -re -i $offfi -c copy -f mpegts pipe:1 > $pfi &
-offpid=$!
-errcho "[$me] Offline stream pid $offpid"
-echo $offpid > $offpidfi
-wait $offpid
+# Start looping fallback video to YouTube
+ffmpeg -stream_loop -1 -re -i "$offfi" \
+    -c:v libx264 -preset veryfast -tune zerolatency -maxrate 2500k -bufsize 5000k \
+    -c:a aac -b:a 128k -ar 44100 \
+    -f flv "$rtmpe" &
+echo $! > "$offpidfi"
