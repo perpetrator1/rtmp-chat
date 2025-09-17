@@ -1,9 +1,9 @@
 #!/bin/bash
-echo "$(date): publish_start.sh called" >> /tmp/fallback.log
+echo "$(date): publish_stop.sh called" >> /tmp/fallback.log
 
-FALLBACK_VIDEO="/usr/share/nginx/fallback/fallback.mp4"
-RTMP_URL="rtmp://localhost/out/fallback"
-
-/usr/bin/ffmpeg -re -stream_loop -1 -i "$FALLBACK_VIDEO" -c:v libx264 -c:a aac -f flv "$RTMP_URL" &
-echo $! > /tmp/fallback.pid
-echo "$(date): fallback ffmpeg started with PID $(cat /tmp/fallback.pid)" >> /tmp/fallback.log
+if [ -f /tmp/fallback.pid ]; then
+    kill $(cat /tmp/fallback.pid) && rm /tmp/fallback.pid
+    echo "$(date): fallback ffmpeg stopped" >> /tmp/fallback.log
+else
+    echo "$(date): no fallback pid found" >> /tmp/fallback.log
+fi

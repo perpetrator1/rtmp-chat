@@ -12,3 +12,4 @@ services:
     restart: unless-stopped
     volumes:
       - ./fallback:/usr/share/nginx/fallback
+      - ./scripts:/usr/share/nginx/scripts
