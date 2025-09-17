@@ -6,7 +6,7 @@ offfi="/usr/share/nginx/fallback/fallback.mp4"
 secret="test"
 
 # YouTube RTMP endpoint
-rtmpe="rtmp://a.rtmp.youtube.com/live2/4uwv-zp2f-ubm1-kut4-da2b"
+rtmpe="rtmp://a.rtmp.youtube.com/live2/0mry-e4u4-guxm-6x2b-dpxm"
 
 # Local RTMP ingest from OBS
 rtmpi="rtmp://127.0.0.1/live/$secret"

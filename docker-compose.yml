@@ -2,6 +2,10 @@ services:
   rtmp-server:
     build: .
     container_name: rtmp-server
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 1024
     ports:
       - "1935:1935"   # RTMP port
       - "8080:8080"   # Stats HTTP port
