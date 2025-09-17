@@ -1,18 +1,9 @@
 #!/bin/bash
-set -e
-. /usr/share/nginx/scripts/config.sh
+echo "$(date): publish_start.sh called" >> /tmp/fallback.log
 
-echo "[publish_start.sh] OBS stream started, stopping fallback if any..."
+FALLBACK_VIDEO="/usr/share/nginx/fallback/fallback.mp4"
+RTMP_URL="rtmp://localhost/out/fallback"
 
-# Kill fallback if running
-if [ -f "$offpidfi" ] && kill -0 $(cat "$offpidfi") 2>/dev/null; then
-    kill -9 $(cat "$offpidfi") || true
-    rm -f "$offpidfi"
-fi
-
-# Start pushing OBS live stream to YouTube
-ffmpeg -re -i "$rtmpi" \
-    -c:v libx264 -preset veryfast -tune zerolatency -maxrate 2500k -bufsize 5000k \
-    -c:a aac -b:a 128k -ar 44100 \
-    -f flv "$rtmpe" &
-echo $! > "$onpidfi"
+/usr/bin/ffmpeg -re -stream_loop -1 -i "$FALLBACK_VIDEO" -c:v libx264 -c:a aac -f flv "$RTMP_URL" &
+echo $! > /tmp/fallback.pid
+echo "$(date): fallback ffmpeg started with PID $(cat /tmp/fallback.pid)" >> /tmp/fallback.log
