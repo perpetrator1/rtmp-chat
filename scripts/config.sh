@@ -1,20 +1,24 @@
 #!/bin/bash
-# Full path to fallback video
+
+# The file to play when the stream is offline, should be full path, and must be readable by nginx
+# The file should have the same resolution and bitrate as your actual stream
 offfi="/usr/share/nginx/fallback/fallback.mp4"
 
-# Stream secret (OBS stream key)
+# Should be some random unguessable string, this will be your stream key for streamRIP
 secret="test"
 
-# YouTube RTMP endpoint
+# The RTMP endpoint, ie: your Twitch RTMP link
 rtmpe="rtmp://a.rtmp.youtube.com/live2/0mry-e4u4-guxm-6x2b-dpxm"
 
-# Local RTMP ingest from OBS
+# The RTMP ingest stream, you probaly don't need to change this if you're using streamRIP nginx config
 rtmpi="rtmp://127.0.0.1/live/$secret"
 
-# Working directory for PID files
-wd=/tmp/streamfallback
-mkdir -p "$wd"
-
-# PID files
+###############
+# Don't touch #
+###############
+wd=/tmp/streamrip
+pfi=$wd/streamrip
 offpidfi=$wd/offline_pid
 onpidfi=$wd/online_pid
+offlo=$wd/offline_lock
+onlo=$wd/online_lock

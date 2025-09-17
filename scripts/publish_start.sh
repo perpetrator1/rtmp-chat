@@ -1,9 +1,13 @@
 #!/bin/bash
-echo "$(date): publish_stop.sh called" >> /tmp/fallback.log
+set -e
+. /usr/share/nginx/scripts/config.sh
 
-if [ -f /tmp/fallback.pid ]; then
-    kill $(cat /tmp/fallback.pid) && rm /tmp/fallback.pid
-    echo "$(date): fallback ffmpeg stopped" >> /tmp/fallback.log
-else
-    echo "$(date): no fallback pid found" >> /tmp/fallback.log
+echo "[publish_start.sh] OBS stream started, stopping fallback if any..." > /tmp/fallback.log
+
+# Kill fallback if running
+if [ -f "$offpidfi" ] && kill -0 $(cat "$offpidfi") 2>/dev/null; then
+    kill -9 $(cat "$offpidfi") || true
+    rm -f "$offpidfi"
 fi
+
+echo $! > "$onpidfi"

@@ -1,9 +1,39 @@
 #!/bin/bash
-echo "$(date): publish_start.sh called" >> /tmp/fallback.log
 
-FALLBACK_VIDEO="/usr/share/nginx/fallback/fallback.mp4"
-RTMP_URL="rtmp://localhost/out/fallback"
+DIR="${BASH_SOURCE%/*}"
+if [[ ! -d "$DIR" ]]; then DIR="$PWD"; fi
+. "$DIR/config.sh"
+. "$DIR/util.sh"
 
-/usr/bin/ffmpeg -re -stream_loop -1 -i "$FALLBACK_VIDEO" -c:v libx264 -c:a aac -f flv "$RTMP_URL" &
-echo $! > /tmp/fallback.pid
-echo "$(date): fallback ffmpeg started with PID $(cat /tmp/fallback.pid)" >> /tmp/fallback.log
+me="`basename $0`"
+
+exec 199>$offlo
+if ! flock -xn 199; then
+	errcho "[$me] Failed to aquire lock, exiting..." && exit 1
+fi
+
+cleanup(){
+	if [[ -f $offpidfi ]]; then
+		errcho "[$me] Removing Offline pid file..."
+		rm -f $offpidfi
+	fi
+	errcho "[$me] Removing Offline lock file..."
+	flock -u 199
+	flock -xn 199 && rm -f $offlo
+}
+
+trap cleanup EXIT
+
+if [[ -f $onpidfi ]]; then
+	onpid=$(<$onpidfi)
+	errcho "[$me] Stopping online stream (pid $onpid)..."
+	rm -f $onpidfi
+	kill $onpid
+fi
+
+errcho "[$me] Starting offline stream..."
+ffmpeg -loglevel warning -stream_loop -1 -re -i $offfi -c copy -f mpegts pipe:1 > $pfi &
+offpid=$!
+errcho "[$me] Offline stream pid $offpid"
+echo $offpid > $offpidfi
+wait $offpid
